@@ -1,83 +1,98 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #fafaf9; /* fundo claro que destaca os cartões brancos */
+  --foreground: #111827;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* Fade-in-up base */
-.fade-in-up {
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeInUp 0.6s ease forwards;
-}
+  /* Títulos com a mesma fonte da home. Sem a variável, usa Georgia. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-titulo, Georgia), serif;
+    text-wrap: balance;
+  }
 
-/* Delay opcional */
-.delay-1 {
-  animation-delay: 0.1s;
-}
+  p {
+    text-wrap: pretty;
+  }
 
-.delay-2 {
-  animation-delay: 0.2s;
-}
+  /* Foco visível para quem navega pelo teclado */
+  :focus-visible {
+    outline: 2px solid #d97706;
+    outline-offset: 2px;
+  }
 
-/* Keyframes da animação */
-@keyframes fadeInUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-/* Animação específica para deslocamento de 30px */
-.fade-in-up-30 {
-  opacity: 0;
-  transform: translateY(30px);
-  animation: fadeInUp30 0.8s ease forwards;
-}
+/* Animações de entrada. O estado final é o estilo normal do elemento,
+   então efeitos de hover continuam funcionando depois da animação. */
+@layer components {
+  .fade-in-up,
+  .fade-in-up-30,
+  .fade-in-left,
+  .fade-in-right {
+    animation: fade-in var(--fade-duration, 0.8s) ease backwards;
+  }
 
-@keyframes fadeInUp30 {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .fade-in-up {
+    --fade-y: 20px;
+    --fade-duration: 0.6s;
+  }
+
+  .fade-in-up-30 {
+    --fade-y: 30px;
+  }
+
+  .fade-in-left {
+    --fade-x: -40px;
+  }
+
+  .fade-in-right {
+    --fade-x: 40px;
+  }
+
+  /* Os atrasos precisam vir depois das animações */
+  .delay-1 {
+    animation-delay: 0.1s;
+  }
+
+  .delay-2 {
+    animation-delay: 0.2s;
+  }
+
+  .delay-3 {
+    animation-delay: 0.3s;
   }
 }
 
-/* Animação entrando da esquerda */
-.fade-in-left {
-  opacity: 0;
-  transform: translateX(-40px);
-  animation: fadeInLeft 0.8s ease forwards;
-}
-
-@keyframes fadeInLeft {
-  to {
-    opacity: 1;
-    transform: translateX(0);
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--fade-x, 0), var(--fade-y, 0));
   }
 }
 
-/* Animação entrando da direita */
-.fade-in-right {
-  opacity: 0;
-  transform: translateX(40px);
-  animation: fadeInRight 0.8s ease forwards;
-}
-
-@keyframes fadeInRight {
-  to {
-    opacity: 1;
-    transform: translateX(0);
+/* Respeita quem pediu menos movimento no sistema */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-/* Delay opcional para manter a mesma lógica do framer-motion */
-.delay-3 {
-  animation-delay: 0.3s;
 }
