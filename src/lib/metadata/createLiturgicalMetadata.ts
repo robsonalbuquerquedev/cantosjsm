@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SEASONS } from "../liturgia";
 
 type LiturgicalMetadataProps = {
     part: string;
@@ -11,20 +12,13 @@ export function createLiturgicalMetadata({
     season,
     canonical,
 }: LiturgicalMetadataProps): Metadata {
+    const inSeason = Object.values(SEASONS).find((s) => s.label === season)?.inSeason ?? `em ${season}`;
     return {
         title: {
             absolute: `Cantos de ${part} | ${season} — Cantos Litúrgicos`
         },
 
-        description: `Encontre cantos litúrgicos de ${part.toLowerCase()} para o tempo do ${season.toLowerCase()}, organizados conforme a liturgia da Missa. Conteúdo ideal para ministérios de música e celebrações.`,
-
-        keywords: [
-            `cantos de ${part.toLowerCase()}`,
-            `músicas para ${part.toLowerCase()} da missa`,
-            `cantos litúrgicos ${season.toLowerCase()}`,
-            `ministério de música ${season.toLowerCase()}`,
-            `${part.toLowerCase()} missa`
-        ],
+        description: `Encontre cantos litúrgicos de ${part.toLowerCase()} ${inSeason}, organizados conforme a liturgia da Missa, para ministérios de música e celebrações.`,
 
         alternates: {
             canonical

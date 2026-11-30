@@ -1,86 +1,57 @@
-import ResourcesCTA from "@/components/home/ResourcesCTA";
 import type { Metadata } from "next";
+import SeasonHero from "@/components/home/SeasonHero";
+import MassGuide from "@/components/home/MassGuide";
+import PrayAndLearn from "@/components/home/PrayAndLearn";
+import HomeFaq from "@/components/home/HomeFaq";
+import OtherProjects from "@/components/home/OtherProjects";
+import { currentSegment, todayInBrazil } from "@/lib/liturgia";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "CantosJSM | Cantos Litúrgicos, Cifras e Guias para a Missa"
-  },
+// Regenera a página a cada hora para acompanhar o calendário litúrgico.
+export const revalidate = 3600;
 
-  description:
-    "CantosJSM é um espaço católico criado para ajudar ministérios de música a encontrarem cantos litúrgicos e devocionais com facilidade. Explore músicas organizadas por momento da Missa, conteúdos formativos como o Guia Litúrgico, o Guia do Rosário e recursos musicais para servir melhor na Igreja.",
-
-  keywords: [
-    "cantos litúrgicos",
-    "músicas para missa",
-    "cifras católicas",
-    "ministério de música",
-    "canto de comunhão",
-    "salmo responsorial",
-    "cantos devocionais",
-    "guia litúrgico",
-    "rosário católico"
-  ],
-
-  alternates: {
-    canonical: "https://cantosjsm.com.br/"
-  },
-
-  openGraph: {
-    title: "CantosJSM | Cantos Litúrgicos e Conteúdos para a Missa",
-    description:
-      "Plataforma católica com cantos litúrgicos organizados por momento da Missa, além de guias espirituais e formativos para ministérios de música e fiéis.",
-    url: "https://cantosjsm.com.br/",
-    siteName: "CantosJSM",
-    type: "website",
-    locale: "pt_BR",
-    images: [
-      {
-        url: "https://cantosjsm.com.br/og-home.png",
-        width: 1200,
-        height: 630,
-        alt: "CantosJSM - Cantos Litúrgicos e Guias Católicos"
-      }
-    ]
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "CantosJSM | Cantos Litúrgicos para a Missa",
-    description:
-      "Encontre cantos litúrgicos, cifras e conteúdos católicos para ministérios de música e celebrações.",
-    images: ["https://cantosjsm.com.br/og-home.png"]
-  }
+const url = "https://cantosjsm.com.br/";
+const title = "CantosJSM | Cantos para a Missa por Tempo Litúrgico";
+const description =
+    "Cantos católicos organizados por tempo litúrgico e momento da Missa, com guia litúrgico, guia do Rosário e formação para ministérios de música.";
+const image = {
+    url: `${url}og-home.png`,
+    width: 1200,
+    height: 630,
+    alt: "CantosJSM - Cantos Litúrgicos e Guias Católicos",
 };
 
-import { Library, Crown, Flame, HandHeart, Church, Calendar } from "lucide-react";
-import MainHeroSplit from "@/components/hero/MainHeroSplit";
-import LiturgicalDevotionalSplit from "@/components/LiturgicalDevotionalSplit";
+export const metadata: Metadata = {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+        title,
+        description,
+        url,
+        siteName: "CantosJSM",
+        type: "website",
+        locale: "pt_BR",
+        images: [image],
+    },
+    twitter: {
+        card: "summary_large_image",
+        title,
+        description,
+        images: [image.url],
+    },
+};
 
 export default function Home() {
-  const liturgicalTimes = [
-    { key: "advento", label: "Advento", icon: Calendar },
-    { key: "natal", label: "Natal", icon: Calendar },
-    { key: "quaresma", label: "Quaresma", icon: Calendar },
-    { key: "pascoa", label: "Páscoa", icon: Calendar },
-    { key: "tempo-comum", label: "Tempo Comum", icon: Calendar },
-  ];
+    const today = todayInBrazil();
 
-  const sections = [
-    { label: "Hinos", path: "/hinos", icon: Library },
-    { label: "Marianas", path: "/marianas", icon: Crown },
-    { label: "Espírito Santo", path: "/espirito-santo", icon: Flame },
-    { label: "Adoração", path: "/adoracao", icon: HandHeart },
-    { label: "Padroeiro da Cidade", path: "/padroeiro-da-cidade", icon: Church },
-  ];
+    return (
+        <div className="space-y-20 md:space-y-28">
+            <SeasonHero today={today} />
+            <MassGuide initialSeason={currentSegment(today).season} />
+            <PrayAndLearn today={today} />
+            <HomeFaq />
 
-  return (
-    <>
-      <MainHeroSplit />
-      <LiturgicalDevotionalSplit
-        liturgicalTimes={liturgicalTimes}
-        devotionalSections={sections}
-      />
-      <ResourcesCTA />
-    </>
-  );
+            <OtherProjects />
+        </div>
+    );
 }

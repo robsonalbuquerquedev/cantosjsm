@@ -1,189 +1,154 @@
 import Script from "next/script";
 import type { Metadata } from "next";
 import "./globals.css";
+import { Crimson_Text } from "next/font/google";
 import BreadcrumbInjector from "@/components/BreadcrumbInjector";
 import MainLayout from "@/components/layout/MainLayout";
 
+const titleFont = Crimson_Text({
+    subsets: ["latin"],
+    weight: ["600", "700"],
+    variable: "--font-titulo",
+    display: "swap",
+});
+
+const siteUrl = "https://cantosjsm.com.br";
+const adsenseClient = "ca-pub-9360124149047745";
+const gaId = "G-CXDPWPXL2E";
+
+const description =
+    "Cantos católicos por tempo litúrgico e momento da Missa, cantos devocionais, guias e formação para ministérios de música.";
+
+// Valores padrão do site. Canonical, og:url e og:title ficam em cada página:
+// o que for definido aqui é herdado por todas as que não definirem o próprio.
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cantosjsm.com.br"),
+    metadataBase: new URL(siteUrl),
 
-  title: {
-    default: "CantosJSM | Cantos Litúrgicos e Músicas para a Missa",
-    template: "%s | CantosJSM"
-  },
-
-  description:
-    "CantosJSM é uma plataforma católica dedicada a cantos litúrgicos e devocionais para a Santa Missa. Encontre músicas organizadas por momento da celebração — Entrada, Salmo, Comunhão, Final e mais — além de categorias espirituais como Adoração, Espírito Santo e Maria. Criado para ajudar ministérios de música com clareza, organização e fidelidade litúrgica.",
-
-  keywords: [
-    "cantos litúrgicos",
-    "músicas para missa",
-    "cantos católicos",
-    "repertório litúrgico",
-    "ministério de música católico",
-    "música católica para igreja",
-    "canto de entrada",
-    "salmo responsorial",
-    "canto de comunhão",
-    "cantos de adoração",
-    "cantos marianos"
-  ],
-
-  category: "Religious Music and Liturgy",
-
-  authors: [
-    {
-      name: "Robson Albuquerque",
-      url: "https://robsonverse.vercel.app"
+    title: {
+        default: "CantosJSM | Cantos para a Missa por Tempo Litúrgico",
+        template: "%s | CantosJSM",
     },
-    {
-      name: "Juventude de Santa Maria (JSM)"
-    }
-  ],
+    description,
+    category: "Religious Music and Liturgy",
 
-  creator: "Robson Albuquerque",
-  publisher: "CantosJSM",
+    authors: [
+        { name: "Robson Albuquerque", url: "https://robsonverse.vercel.app" },
+        { name: "Juventude de Santa Maria (JSM)" },
+    ],
+    creator: "Robson Albuquerque",
+    publisher: "CantosJSM",
 
-  openGraph: {
-    title: "CantosJSM | Cantos Litúrgicos para a Missa",
-    description:
-      "Descubra cantos litúrgicos e devocionais organizados por momento da Missa. Uma plataforma criada para apoiar ministérios de música com clareza, espiritualidade e fidelidade litúrgica.",
-    url: "https://cantosjsm.com.br",
-    siteName: "CantosJSM",
-    type: "website",
-    locale: "pt_BR",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "CantosJSM - Cantos Litúrgicos Católicos"
-      }
-    ]
-  },
+    openGraph: {
+        siteName: "CantosJSM",
+        type: "website",
+        locale: "pt_BR",
+        images: [
+            {
+                url: "/og-image.png",
+                width: 1200,
+                height: 630,
+                alt: "CantosJSM - Cantos Litúrgicos Católicos",
+            },
+        ],
+    },
 
-  twitter: {
-    card: "summary_large_image",
-    title: "CantosJSM | Cantos Litúrgicos para a Missa",
-    description:
-      "Plataforma católica com cantos litúrgicos organizados por momento da Missa e categorias espirituais.",
-    images: ["/og-image.png"]
-  },
+    twitter: {
+        card: "summary_large_image",
+        images: ["/og-image.png"],
+    },
 
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-snippet": -1,
-      "max-image-preview": "large",
-      "max-video-preview": -1
-    }
-  },
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            "max-snippet": -1,
+            "max-image-preview": "large",
+            "max-video-preview": -1,
+        },
+    },
 
-  alternates: {
-    canonical: "https://cantosjsm.com.br",
-    languages: {
-      "pt-BR": "https://cantosjsm.com.br"
-    }
-  }
+    // Tag de verificação do AdSense
+    other: {
+        "google-adsense-account": adsenseClient,
+    },
+};
+
+// Dados estruturados da organização e do site (valem para todas as páginas)
+const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Organization",
+            "@id": `${siteUrl}/#organizacao`,
+            name: "CantosJSM",
+            alternateName: "Juventude de Santa Maria",
+            url: siteUrl,
+            logo: `${siteUrl}/logo.png`,
+            sameAs: ["https://www.instagram.com/juventudesantamaria/"],
+            founder: {
+                "@type": "Person",
+                name: "Robson Albuquerque",
+                url: "https://robsonverse.vercel.app/",
+                sameAs: [
+                    "https://www.instagram.com/robson.albuquerque_cm/",
+                    "https://www.facebook.com/robson.albuquerque098",
+                ],
+            },
+        },
+        {
+            "@type": "WebSite",
+            "@id": `${siteUrl}/#site`,
+            name: "CantosJSM",
+            url: siteUrl,
+            description,
+            inLanguage: "pt-BR",
+            publisher: { "@id": `${siteUrl}/#organizacao` },
+        },
+    ],
 };
 
 export default function RootLayout({
-  children
+    children,
 }: {
-  children: React.ReactNode;
+    children: React.ReactNode;
 }) {
-  return (
-    <html lang="pt-BR">
-      <head>
-        {/* Tag obrigatória do AdSense */}
-        <meta
-          name="google-adsense-account"
-          content="ca-pub-9360124149047745"
-        />
+    return (
+        <html lang="pt-BR" className={titleFont.variable} data-scroll-behavior="smooth">
+            <head>
+                {/* AdSense: <script> comum, pois o next/script acrescenta um atributo que o AdSense não aceita */}
+                <script
+                    async
+                    src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+                    crossOrigin="anonymous"
+                />
+            </head>
 
-        {/* 📊 Google Analytics 4 — CantosJSM */}
-        <Script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-CXDPWPXL2E"
-          strategy="afterInteractive"
-        />
+            <body>
+                {/* <script> comum para o JSON-LD já sair no HTML do servidor */}
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
 
-        <Script id="ga4-init-cantosjsm" strategy="afterInteractive">
-          {`
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-CXDPWPXL2E', {
-      anonymize_ip: true,
-      allow_ad_personalization_signals: false
-    });
-  `}
-        </Script>
-        
-        {/* JSON-LD — Organização + Website */}
-        <Script id="jsonld-org" type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Organization",
-            name: "CantosJSM",
-            url: "https://cantosjsm.com.br",
-            logo: "https://cantosjsm.com.br/og-image.png",
-            founder: "Robson Albuquerque",
-            sameAs: [
-              "https://www.instagram.com/juventudesantamaria/",
-              "https://robsonverse.vercel.app/",
-              "https://www.facebook.com/robson.albuquerque098",
-              "https://www.instagram.com/robson.albuquerque_cm/"
-            ]
-          })}
-        </Script>
+                <BreadcrumbInjector />
+                <MainLayout>{children}</MainLayout>
 
-        <Script id="jsonld-website" type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "CantosJSM",
-            url: "https://cantosjsm.com.br",
-            publisher: {
-              "@type": "Organization",
-              name: "CantosJSM"
-            }
-          })}
-        </Script>
-
-        {/* 📌 Breadcrumb automático (para SEO avançado) */}
-        <Script id="breadcrumb-injector" type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "BreadcrumbList",
-            itemListElement: [
-              {
-                "@type": "ListItem",
-                position: 1,
-                name: "Início",
-                item: "https://cantosjsm.com.br"
-              }
-            ]
-          })}
-        </Script>
-      </head>
-
-      <body>
-        <BreadcrumbInjector />
-        <MainLayout>
-          {children}
-        </MainLayout>
-        {/* Google AdSense Script */}
-        <Script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9360124149047745"
-          crossOrigin="anonymous"
-          strategy="afterInteractive"
-        />
-      </body>
-    </html>
-  );
+                {/* Google Analytics 4 */}
+                <Script
+                    src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+                    strategy="afterInteractive"
+                />
+                <Script id="ga4-init-cantosjsm" strategy="afterInteractive">
+                    {`
+                        window.dataLayer = window.dataLayer || [];
+                        function gtag(){dataLayer.push(arguments);}
+                        gtag('js', new Date());
+                        gtag('config', '${gaId}', { allow_ad_personalization_signals: false });
+                    `}
+                </Script>
+            </body>
+        </html>
+    );
 }
