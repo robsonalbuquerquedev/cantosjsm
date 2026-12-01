@@ -1,138 +1,139 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, Info, Mail, HeartHandshake, BookOpen, Home, CircleDot, GraduationCap } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, Menu } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
+
+const guides = [
+    { href: "/guia-liturgico", label: "Guia Litúrgico" },
+    { href: "/guia-do-rosario", label: "Guia do Rosário" },
+];
+
+const item =
+    "whitespace-nowrap border-b-2 py-1 text-sm font-medium transition-colors hover:text-amber-700";
 
 export default function Header() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isGuidesOpen, setIsGuidesOpen] = useState(false);
+    const guidesRef = useRef<HTMLDivElement>(null);
+    const pathname = usePathname();
+
+    // Fecha o submenu ao clicar fora ou apertar Esc.
+    useEffect(() => {
+        if (!isGuidesOpen) return;
+        const onPointer = (e: PointerEvent) => {
+            if (!guidesRef.current?.contains(e.target as Node)) setIsGuidesOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            setIsGuidesOpen(false);
+            guidesRef.current?.querySelector("button")?.focus();
+        };
+        document.addEventListener("pointerdown", onPointer);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("pointerdown", onPointer);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [isGuidesOpen]);
+
+    const isActive = (href: string) =>
+        href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+    const navLink = (href: string, label: string) => (
+        <Link
+            href={href}
+            aria-current={isActive(href) ? "page" : undefined}
+            className={`${item} ${isActive(href) ? "border-amber-400 text-amber-700" : "border-transparent text-gray-700"}`}
+        >
+            {label}
+        </Link>
+    );
+
+    const guidesActive = guides.some((g) => isActive(g.href));
 
     return (
         <>
-            <header className="relative w-full z-20 bg-white border-b border-gray-200">
-                <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-3">
-
-                    {/* 🌿 Logo + Nome */}
+            <header className="relative z-20 w-full border-b border-gray-200 bg-white">
+                <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-6">
                     <Link href="/" className="flex items-center gap-3">
-                        <Image
-                            src="/logo.png"
-                            alt="Logo CantosJSM"
-                            width={42}
-                            height={42}
-                            className="rounded-full shadow border border-gray-300"
-                        />
-                        <span className="text-xl font-bold text-amber-700 tracking-wide">
+                        {/* o nome ao lado já descreve o link */}
+                        <Image src="/logo.png" alt="" width={42} height={42} className="rounded-full border border-gray-200" />
+                        <span className="font-[family-name:var(--font-titulo)] text-2xl font-bold text-amber-700">
                             CantosJSM
                         </span>
                     </Link>
 
-                    {/* 🧭 Navegação Desktop */}
-                    <nav className="hidden md:flex items-center gap-8">
+                    <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex">
+                        {navLink("/", "Início")}
+                        {navLink("/formacao-liturgica", "Formação Litúrgica")}
 
-                        {/* 🔹 Início */}
-                        <Link
-                            href="/"
-                            className="flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-amber-700 transition"
-                        >
-                            <Home size={18} className="text-amber-700" />
-                            Início
-                        </Link>
-
-                        <Link
-                            href="/sobre"
-                            className="flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-amber-700 transition"
-                        >
-                            <Info size={18} className="text-amber-700" />
-                            Sobre
-                        </Link>
-
-                        <Link
-                            href="/contato"
-                            className="flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-amber-700 transition"
-                        >
-                            <Mail size={18} className="text-amber-700" />
-                            Contato
-                        </Link>
-
-                        <Link
-                            href="/agradecimentos"
-                            className="flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-amber-700 transition"
-                        >
-                            <HeartHandshake size={18} className="text-amber-700" />
-                            Agradecimentos
-                        </Link>
-
-                        <div className="relative">
+                        <div ref={guidesRef} className="relative">
                             <button
-                                onClick={() => setIsGuidesOpen((prev) => !prev)}
-                                className="flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-amber-700 transition cursor-pointer"
+                                type="button"
+                                aria-expanded={isGuidesOpen}
+                                aria-controls="menu-guias"
+                                onClick={() => setIsGuidesOpen((open) => !open)}
+                                className={`${item} flex cursor-pointer items-center gap-1 ${
+                                    guidesActive ? "border-amber-400 text-amber-700" : "border-transparent text-gray-700"
+                                }`}
                             >
-                                <BookOpen size={18} className="text-amber-700" />
                                 Guias
+                                <ChevronDown size={16} className={`transition-transform ${isGuidesOpen ? "rotate-180" : ""}`} />
                             </button>
 
-                            {isGuidesOpen && (
-                                <div className="absolute left-0 mt-2 w-56 rounded-xl bg-white shadow-lg border">
-                                    <Link
-                                        href="/guia-liturgico"
-                                        className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-amber-50"
-                                        onClick={() => setIsGuidesOpen(false)}
-                                    >
-                                        <BookOpen size={16} className="text-amber-700" />
-                                        Guia Litúrgico
-                                    </Link>
-
-                                    <Link
-                                        href="/guia-do-rosario"
-                                        className="flex items-center gap-2 px-4 py-3 text-sm hover:bg-amber-50"
-                                        onClick={() => setIsGuidesOpen(false)}
-                                    >
-                                        <CircleDot size={16} className="text-amber-700" />
-                                        Guia do Rosário
-                                    </Link>
-                                </div>
-                            )}
+                            {/* sempre no HTML, apenas escondido quando fechado */}
+                            <ul
+                                id="menu-guias"
+                                hidden={!isGuidesOpen}
+                                className="absolute left-0 mt-3 w-52 overflow-hidden rounded-2xl border border-gray-200 bg-white py-1 shadow-xl"
+                            >
+                                {guides.map((guide) => (
+                                    <li key={guide.href}>
+                                        <Link
+                                            href={guide.href}
+                                            onClick={() => setIsGuidesOpen(false)}
+                                            aria-current={isActive(guide.href) ? "page" : undefined}
+                                            className="block px-4 py-3 text-sm text-gray-800 hover:bg-amber-50 aria-[current=page]:font-semibold aria-[current=page]:text-amber-700"
+                                        >
+                                            {guide.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
 
-                        <Link
-                            href="/formacao-liturgica"
-                            className="flex items-center gap-2 text-sm font-medium text-gray-800 hover:text-amber-700 transition"
-                        >
-                            <GraduationCap size={18} className="text-amber-700" />
-                            Formação Litúrgica
-                        </Link>
+                        {navLink("/sobre", "Sobre")}
+                        {navLink("/agradecimentos", "Agradecimentos")}
+                        {navLink("/contato", "Contato")}
 
-                        {/* CTA */}
                         <button
+                            type="button"
+                            aria-haspopup="dialog"
                             onClick={() => setIsSidebarOpen(true)}
-                            className="
-        cursor-pointer bg-amber-600 hover:bg-amber-500 
-        text-white text-sm font-semibold 
-        px-4 py-2 rounded-lg shadow-md transition
-    "
+                            className="cursor-pointer whitespace-nowrap rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:bg-amber-300"
                         >
                             Partes da Missa
                         </button>
                     </nav>
 
-                    {/* 📱 Botão Mobile */}
+                    {/* Celular e tablet */}
                     <button
+                        type="button"
+                        aria-haspopup="dialog"
                         onClick={() => setIsSidebarOpen(true)}
-                        className="text-gray-800 md:hidden cursor-pointer"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-sm font-semibold text-gray-900 lg:hidden"
                     >
-                        <Menu size={28} />
+                        <Menu size={20} aria-hidden="true" />
+                        Menu
                     </button>
                 </div>
             </header>
 
-            {/* 📱 Sidebar */}
-            <Sidebar
-                isOpen={isSidebarOpen}
-                onClose={() => setIsSidebarOpen(false)}
-            />
+            <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
         </>
     );
 }

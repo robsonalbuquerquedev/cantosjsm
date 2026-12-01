@@ -1,232 +1,197 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { X, ChevronDown, ChevronUp, DoorOpen, HandHelping, Sun, BookOpenCheck, Megaphone, HandHeart, Sparkles, CheckCircle2, BadgeCheck, Wine, Flag, Library, Crown, Flame, Church, Info, Mail, ShieldCheck, BookOpen, CircleDot, Calendar, GraduationCap } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ChevronDown, X } from "lucide-react";
+import { SEASONS, currentSegment, todayInBrazil, type SeasonKey } from "@/lib/liturgia";
 
 interface SidebarProps {
     isOpen: boolean;
     onClose: () => void;
 }
 
-interface SidebarRoute {
-    label: string;
-    href: string;
-    icon: React.ComponentType<{ size?: number; className?: string }>;
-}
+const seasonOrder: SeasonKey[] = ["advento", "natal", "tempo-comum", "quaresma", "pascoa"];
+
+/** Partes na ordem em que acontecem na Missa. */
+const rites = [
+    {
+        name: "Ritos Iniciais",
+        parts: [
+            { key: "entrada", label: "Entrada" },
+            { key: "ato-penitencial", label: "Ato Penitencial" },
+            { key: "gloria", label: "Glória" },
+        ],
+    },
+    {
+        name: "Liturgia da Palavra",
+        parts: [
+            { key: "salmo", label: "Salmo" },
+            { key: "aclamacao", label: "Aclamação" },
+        ],
+    },
+    {
+        name: "Liturgia Eucarística",
+        parts: [
+            { key: "ofertorio", label: "Ofertório" },
+            { key: "santo", label: "Santo" },
+            { key: "amem", label: "Amém" },
+            { key: "cordeiro", label: "Cordeiro" },
+            { key: "comunhao", label: "Comunhão" },
+            { key: "pos-comunhao", label: "Pós-Comunhão" },
+        ],
+    },
+    {
+        name: "Ritos Finais",
+        parts: [{ key: "final", label: "Final" }],
+    },
+];
+
+const groups = [
+    {
+        title: "Cantos devocionais",
+        links: [
+            { href: "/hinos", label: "Hinos" },
+            { href: "/marianas", label: "Marianas" },
+            { href: "/espirito-santo", label: "Espírito Santo" },
+            { href: "/adoracao", label: "Adoração" },
+            { href: "/padroeiro-da-cidade", label: "Padroeiro da Cidade" },
+        ],
+    },
+    {
+        title: "Rezar e aprender",
+        links: [
+            { href: "/formacao-liturgica", label: "Formação Litúrgica" },
+            { href: "/guia-liturgico", label: "Guia Litúrgico" },
+            { href: "/guia-do-rosario", label: "Guia do Rosário" },
+        ],
+    },
+    {
+        title: "A JSM",
+        links: [
+            { href: "/", label: "Início" },
+            { href: "/sobre", label: "Sobre" },
+            { href: "/agenda-jsm", label: "Agenda JSM" },
+            { href: "/agradecimentos", label: "Agradecimentos" },
+            { href: "/contato", label: "Contato" },
+            { href: "/politica-de-privacidade", label: "Política de Privacidade" },
+            { href: "/termos-de-uso", label: "Termos de Uso" },
+        ],
+    },
+];
+
+const title = "font-[family-name:var(--font-titulo)]";
+const link =
+    "block rounded-lg px-3 py-2 text-gray-700 transition-colors hover:bg-amber-50 hover:text-amber-800 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900";
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
+    const dialogRef = useRef<HTMLDialogElement>(null);
+    const [current, setCurrent] = useState<SeasonKey | null>(null);
+    const pathname = usePathname();
 
-    const [openSection, setOpenSection] = useState<string | null>(null); // nível 1
-    const [openLiturgicalTime, setOpenLiturgicalTime] = useState<string | null>(null); // nível 2
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        if (!isOpen) {
+            if (dialog.open) dialog.close();
+            return;
+        }
 
-    const toggleSection = (key: string) => {
-        setOpenSection(openSection === key ? null : key);
-    };
+        // Calculado ao abrir, para o tempo litúrgico estar sempre em dia.
+        const season = currentSegment(todayInBrazil()).season;
+        setCurrent(season);
+        const section = dialog.querySelector<HTMLDetailsElement>(`details[data-season="${season}"]`);
+        if (section) section.open = true;
 
-    const toggleLiturgicalTime = (key: string) => {
-        setOpenLiturgicalTime(openLiturgicalTime === key ? null : key);
-    };
+        if (!dialog.open) dialog.showModal();
+        document.documentElement.style.overflow = "hidden";
+        return () => {
+            document.documentElement.style.overflow = "";
+        };
+    }, [isOpen]);
 
-    const liturgicalTimes = [
-        { key: "advento", label: "Advento", icon: Calendar },
-        { key: "natal", label: "Natal", icon: Calendar },
-        { key: "quaresma", label: "Quaresma", icon: Calendar },
-        { key: "pascoa", label: "Páscoa", icon: Calendar },
-        { key: "tempo-comum", label: "Tempo Comum", icon: Calendar },
-    ];
-
-    const variableParts = [
-        { key: "entrada", label: "Entrada", icon: DoorOpen },
-        { key: "ofertorio", label: "Ofertório", icon: HandHeart },
-        { key: "comunhao", label: "Comunhão", icon: Wine },
-        { key: "pos-comunhao", label: "Pós-Comunhão", icon: Wine },
-        { key: "final", label: "Final", icon: Flag },
-    ];
-
-    const fixedParts = [
-        { key: "ato-penitencial", label: "Ato Penitencial", icon: HandHelping },
-        { key: "gloria", label: "Glória", icon: Sun },
-        { key: "salmo", label: "Salmo", icon: BookOpenCheck },
-        { key: "aclamacao", label: "Aclamação", icon: Megaphone },
-        { key: "santo", label: "Santo", icon: Sparkles },
-        { key: "amem", label: "Amém", icon: CheckCircle2 },
-        { key: "cordeiro", label: "Cordeiro", icon: BadgeCheck },
-    ];
-
-    const devocionais = [
-        { label: "Hinos", href: "/hinos", icon: Library },
-        { label: "Marianas", href: "/marianas", icon: Crown },
-        { label: "Espírito Santo", href: "/espirito-santo", icon: Flame },
-        { label: "Adoração", href: "/adoracao", icon: HandHeart },
-        { label: "Padroeiro da Cidade", href: "/padroeiro-da-cidade", icon: Church },
-    ];
-
-    const institucionais = [
-        { label: "Sobre", href: "/sobre", icon: Info },
-        { label: "Contato", href: "/contato", icon: Mail },
-        { label: "Política de Privacidade", href: "/politica-de-privacidade", icon: ShieldCheck },
-        { label: "Termos de Uso", href: "/termos-de-uso", icon: BookOpenCheck },
-        { label: "Agradecimentos", href: "/agradecimentos", icon: Sparkles },
-        { label: "Guia Litúrgico", href: "/guia-liturgico", icon: BookOpen },
-        { label: "Guia do Rosário", href: "/guia-do-rosario", icon: CircleDot },
-    ];
-
-    const formacao = [
-        { label: "Formação Litúrgica", href: "/formacao-liturgica", icon: GraduationCap },
-    ];
-
-
-    const renderSection = (
-        title: string,
-        key: string,
-        routes: SidebarRoute[]
-    ) => (
-        <div className="mb-6">
-            <button
-                onClick={() => toggleSection(key)}
-                className="flex justify-between items-center w-full text-left text-lg font-semibold text-amber-700 cursor-pointer"
-            >
-                {title}
-                {openSection === key ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-            </button>
-
-            <AnimatePresence>
-                {openSection === key && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden mt-3 flex flex-col gap-2"
-                    >
-                        {routes.map(({ label, href, icon: Icon }) => (
-                            <Link
-                                key={href}
-                                href={href}
-                                onClick={onClose}
-                                className="flex items-center gap-3 text-gray-700 hover:text-amber-700 transition"
-                            >
-                                <Icon size={20} className="text-amber-700" />
-                                {label}
-                            </Link>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
+    const pageLink = (href: string, label: string) => (
+        <Link href={href} onClick={onClose} aria-current={pathname === href ? "page" : undefined} className={link}>
+            {label}
+        </Link>
     );
 
-    const renderLiturgia = () => (
-        <div className="mb-6">
-            <button
-                onClick={() => toggleSection("liturgia")}
-                className="flex justify-between items-center w-full text-left text-lg font-semibold text-amber-700 cursor-pointer"
-            >
-                Liturgia
-                {openSection === "liturgia" ? (
-                    <ChevronUp size={20} />
-                ) : (
-                    <ChevronDown size={20} />
-                )}
-            </button>
-
-            <AnimatePresence>
-                {openSection === "liturgia" && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden mt-3 flex flex-col gap-4"
-                    >
-                        {liturgicalTimes.map((time) => (
-                            <div key={time.key} className="ml-2">
-                                {/* Tempo Litúrgico */}
-                                <button
-                                    onClick={() => toggleLiturgicalTime(time.key)}
-                                    className="flex justify-between items-center w-full text-gray-700 hover:text-amber-700 transition cursor-pointer"
-                                >
-                                    <span className="flex items-center gap-2">
-                                        <time.icon size={18} className="text-amber-700" />
-                                        {time.label}
-                                    </span>
-
-                                    {openLiturgicalTime === time.key ? (
-                                        <ChevronUp size={16} />
-                                    ) : (
-                                        <ChevronDown size={16} />
-                                    )}
-                                </button>
-
-                                {/* Partes da Missa */}
-                                <AnimatePresence>
-                                    {openLiturgicalTime === time.key && (
-                                        <motion.ul
-                                            initial={{ height: 0, opacity: 0 }}
-                                            animate={{ height: "auto", opacity: 1 }}
-                                            exit={{ height: 0, opacity: 0 }}
-                                            className="mt-2 ml-6 flex flex-col gap-2"
-                                        >
-                                            {[...variableParts, ...fixedParts].map((part) => (
-                                                <li key={part.key}>
-                                                    <Link
-                                                        href={`/${time.key}/${part.key}`}
-                                                        onClick={onClose}
-                                                        className="flex items-center gap-3 text-gray-700 hover:text-amber-700 transition"
-                                                    >
-                                                        <part.icon size={18} className="text-amber-700" />
-                                                        {part.label}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </motion.ul>
-                                    )}
-                                </AnimatePresence>
-                            </div>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
-    );
-
+    // O <dialog> mantém os links no HTML mesmo fechado e cuida do foco e da tecla Esc.
     return (
-        <AnimatePresence>
-            {isOpen && (
-                <motion.aside
-                    initial={{ x: "100%" }}
-                    animate={{ x: 0 }}
-                    exit={{ x: "100%" }}
-                    transition={{ duration: 0.35 }}
-                    className="fixed top-0 right-0 w-4/5 sm:w-2/5 md:w-1/3 h-full bg-white text-black p-6 z-[99999] flex flex-col shadow-2xl border-l-4 border-amber-400 overflow-y-auto"
-                >
-                    {/* Header */}
-                    <div className="flex justify-between items-center mb-8 pb-4 border-b border-gray-200">
-                        <div className="flex items-center gap-3">
-                            <Image
-                                src="/logo.png"
-                                alt="Logo CantosJSM"
-                                width={42}
-                                height={42}
-                                className="rounded-full shadow"
-                            />
-                            <h2 className="text-xl font-bold text-amber-700 tracking-wide">
-                                CantosJSM
-                            </h2>
-                        </div>
+        <dialog
+            ref={dialogRef}
+            aria-label="Menu do site"
+            onClose={onClose}
+            onClick={(e) => e.target === e.currentTarget && onClose()}
+            className="m-0 ml-auto h-dvh max-h-none w-[88%] max-w-sm overflow-y-auto overscroll-contain border-l-4 border-amber-400 bg-white p-0 text-gray-900 shadow-2xl transition-transform duration-300 backdrop:bg-black/40 starting:open:translate-x-full"
+        >
+            <div className="min-h-full">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b border-gray-200 bg-white px-5 py-4">
+                    <div className="flex items-center gap-3">
+                        <Image src="/logo.png" alt="" width={36} height={36} className="rounded-full border border-gray-200" />
+                        <span className={`${title} text-2xl font-bold text-amber-700`}>CantosJSM</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        aria-label="Fechar menu"
+                        className="cursor-pointer rounded-lg p-2 text-gray-700 hover:bg-gray-100"
+                    >
+                        <X size={24} aria-hidden="true" />
+                    </button>
+                </div>
 
-                        <button onClick={onClose} className="text-gray-800 hover:text-red-600 transition cursor-pointer">
-                            <X size={30} />
-                        </button>
+                <nav aria-label="Menu completo" className="space-y-8 px-5 py-6">
+                    <div>
+                        <h2 className={`${title} text-xl font-bold`}>Partes da Missa</h2>
+                        <p className="mb-3 text-sm text-gray-600">Escolha o tempo litúrgico.</p>
+
+                        <div className="divide-y divide-gray-200 border-y border-gray-200">
+                            {seasonOrder.map((key) => (
+                                <details key={key} data-season={key} className="group">
+                                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                                        <span>
+                                            {SEASONS[key].label}
+                                            {current === key && (
+                                                <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                                                    Agora
+                                                </span>
+                                            )}
+                                        </span>
+                                        <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+                                    </summary>
+
+                                    <div className="space-y-3 pb-4">
+                                        {pageLink(`/${key}`, `Visão geral ${SEASONS[key].ofSeason}`)}
+                                        {rites.map((rite) => (
+                                            <div key={rite.name}>
+                                                <h3 className={`${title} px-3 text-base font-bold text-amber-700`}>{rite.name}</h3>
+                                                <ul>
+                                                    {rite.parts.map((part) => (
+                                                        <li key={part.key}>{pageLink(`/${key}/${part.key}`, part.label)}</li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </details>
+                            ))}
+                        </div>
                     </div>
 
-                    {/* Seções */}
-                    {renderLiturgia()}
-                    {renderSection("Cantos Devocionais", "devocionais", devocionais)}
-                    {renderSection("Institucional", "institucional", institucionais)}
-                </motion.aside>
-            )}
-        </AnimatePresence>
+                    {groups.map((group) => (
+                        <div key={group.title}>
+                            <h2 className={`${title} mb-2 text-xl font-bold`}>{group.title}</h2>
+                            <ul className="-mx-3">
+                                {group.links.map((l) => (
+                                    <li key={l.href}>{pageLink(l.href, l.label)}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </nav>
+            </div>
+        </dialog>
     );
 }
