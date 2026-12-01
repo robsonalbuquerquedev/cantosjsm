@@ -14,6 +14,9 @@ import { useRoleta } from "@/lib/amigo-chocolate/useRoleta";
 
 type Etapa = "login" | "preparo" | "embaralhando" | "aquecimento" | "sorteando" | "concluido";
 
+/** O que aparece no lugar do amigo quando os pares estão ocultos. */
+const SEGREDO = "🎁";
+
 const cartao = "rounded-[2rem] bg-gradient-to-b from-[#6b3a22] to-[#2b160c] p-6 text-[#fff3e4] shadow-2xl md:p-10";
 const botao =
     "cursor-pointer rounded-2xl bg-[#f2c14e] px-6 py-4 text-lg font-bold text-[#2b160c] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#ffd36b] disabled:cursor-not-allowed disabled:opacity-50";
@@ -31,6 +34,8 @@ export default function AdminSorteio() {
     const [erro, setErro] = useState("");
     const [aviso, setAviso] = useState("");
     const [salvo, setSalvo] = useState(false);
+    // Desligado por padrão: pares e códigos não são desenhados na tela.
+    const [mostrar, setMostrar] = useState(false);
     const [tela, setTela] = useState({ width: 0, height: 0 });
     const palco = useRef<HTMLElement>(null);
     const { visor, girar, esperar } = useRoleta();
@@ -113,7 +118,9 @@ export default function AdminSorteio() {
             setIndice(i);
             const quemTira = nomes[i];
             setRevelados(i);
-            await girar(nomes.filter((n) => n !== quemTira), resultado[quemTira].amigo, [14, 6, 5]);
+            // no modo secreto a roleta para no presente, e não no nome sorteado
+            const alvo = mostrar ? resultado[quemTira].amigo : SEGREDO;
+            await girar(nomes.filter((n) => n !== quemTira), alvo, [14, 6, 5]);
             setRevelados(i + 1);
             await esperar(1600);
         }
@@ -143,14 +150,16 @@ export default function AdminSorteio() {
             await navigator.clipboard.writeText(lista);
             setAviso("Códigos copiados. Envie a cada pessoa somente o código dela.");
         } catch {
-            setAviso("O navegador não permitiu copiar. Copie os códigos pela tabela.");
+            setAviso("O navegador não permitiu copiar. Os códigos estão no arquivo sorteio.json.");
         }
     }
 
     async function copiarSorteio() {
         try {
-            // uma única linha, pronta para colar na variável AMIGO_SORTEIO
-            await navigator.clipboard.writeText(JSON.stringify(sorteio));
+            // Em Base64, para os pares não ficarem legíveis ao colar na Vercel.
+            // Não é criptografia: serve apenas para evitar a leitura sem querer.
+            const bytes = new TextEncoder().encode(JSON.stringify(sorteio));
+            await navigator.clipboard.writeText(btoa(String.fromCharCode(...bytes)));
             setAviso("Sorteio copiado. Cole na variável AMIGO_SORTEIO e guarde também o arquivo baixado.");
         } catch {
             setAviso("O navegador não permitiu copiar. Baixe o sorteio.json e copie o conteúdo dele.");
@@ -228,7 +237,11 @@ export default function AdminSorteio() {
                         <button type="submit" className="cursor-pointer rounded-2xl border-2 border-[#f2c14e] px-5 font-bold hover:bg-white/10">Adicionar</button>
                     </form>
                     {erro && <p role="alert" className="mt-4 rounded-xl bg-red-100 px-4 py-3 text-red-800">{erro}</p>}
-                    <button type="button" onClick={sortear} disabled={nomes.length < MINIMO_PARTICIPANTES} className={`${botao} mt-8 w-full text-xl`}>
+                    <label className="mt-8 flex cursor-pointer items-center gap-3">
+                        <input type="checkbox" checked={mostrar} onChange={(e) => setMostrar(e.target.checked)} className="h-5 w-5 accent-[#f2c14e]" />
+                        <span>Mostrar pares e códigos na tela</span>
+                    </label>
+                    <button type="button" onClick={sortear} disabled={nomes.length < MINIMO_PARTICIPANTES} className={`${botao} mt-4 w-full text-xl`}>
                         🎁 REALIZAR SORTEIO OFICIAL
                     </button>
                     <p className="mt-3 text-center text-sm text-[#fff3e4]/70">
@@ -255,7 +268,7 @@ export default function AdminSorteio() {
                         <p className="mb-5 text-center text-sm text-[#fff3e4]/70">{indice + 1} de {nomes.length}</p>
                         <Roleta visor={visor} />
                         <p aria-live="polite" className={`mt-4 min-h-14 rounded-2xl px-4 py-3 text-center text-2xl font-extrabold ${jaSaiu ? "animate-pulse bg-[#f2c14e] text-[#2b160c]" : ""}`}>
-                            {jaSaiu ? `✅ ${sorteio[quemTira].amigo}` : ""}
+                            {jaSaiu ? (mostrar ? `✅ ${sorteio[quemTira].amigo}` : "✅ Sorteado em segredo") : ""}
                         </p>
                     </div>
                     <ol className="space-y-1.5">
@@ -263,7 +276,7 @@ export default function AdminSorteio() {
                         {nomes.slice(0, revelados).reverse().map((nome, i) => (
                             <li key={nome} className={`flex justify-between gap-3 rounded-xl px-4 py-2 ${i === 0 ? "bg-[#fff3e4] font-bold text-[#2b160c]" : "bg-white/10"}`}>
                                 <span>{nome}</span>
-                                <span>✅ {sorteio[nome].amigo}</span>
+                                <span>{mostrar ? `✅ ${sorteio[nome].amigo}` : `✅ ${SEGREDO} Segredo`}</span>
                             </li>
                         ))}
                     </ol>
@@ -290,7 +303,13 @@ export default function AdminSorteio() {
                     </div>
                     <p role="status" className="mt-3 min-h-6 text-center">{aviso}</p>
 
-                    <div className="mt-4 overflow-x-auto rounded-3xl bg-[#fff3e4] text-[#2b160c]">
+                    {!mostrar && (
+                        <p className="mt-4 rounded-3xl bg-white/10 px-4 py-6 text-center text-lg font-semibold">
+                            🤫 Pares e códigos ocultos nesta tela.
+                        </p>
+                    )}
+
+                    {mostrar && <div className="mt-4 overflow-x-auto rounded-3xl bg-[#fff3e4] text-[#2b160c]">
                         <table className="w-full text-left">
                             <thead className="bg-[#c8956d]/30">
                                 <tr>
@@ -309,7 +328,7 @@ export default function AdminSorteio() {
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </div>}
 
                     <button type="button" onClick={recomecar} className="mx-auto mt-6 block cursor-pointer underline underline-offset-4">
                         Fazer outro sorteio

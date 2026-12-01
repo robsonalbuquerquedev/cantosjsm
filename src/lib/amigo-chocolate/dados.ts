@@ -5,10 +5,12 @@ import type { Sorteio } from "./sorteio";
  * Use somente no servidor: nunca importe em um componente "use client".
  */
 export function lerSorteio(): Sorteio {
-    const texto = process.env.AMIGO_SORTEIO;
-    if (!texto) return {};
+    const valor = process.env.AMIGO_SORTEIO?.trim();
+    if (!valor) return {};
 
     try {
+        // aceita o JSON puro ou o texto em Base64 gerado pelo botão "Copiar para a Vercel"
+        const texto = valor.startsWith("{") ? valor : Buffer.from(valor, "base64").toString("utf8");
         const dados: unknown = JSON.parse(texto);
         const valido =
             typeof dados === "object" &&
