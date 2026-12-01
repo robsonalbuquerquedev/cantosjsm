@@ -19,9 +19,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
                 </div>
             </main>
 
-            <footer className="mt-10">
-                <Footer />
-            </footer>
+            {/* O componente Footer já usa a tag <footer> */}
+            <Footer />
         </div>
     );
 }
