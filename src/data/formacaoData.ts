@@ -17,7 +17,8 @@ export const formacaoData: FormacaoItem[] = [
         title: "Solenidades",
         description:
             "Conheça as maiores celebrações do calendário litúrgico e o seu significado para a Igreja.",
-        status: "coming-soon",
+        status: "active",
+        href: "/formacao-liturgica/solenidades",
     },
     {
         title: "Dia de Reis (Epifania do Senhor)",
