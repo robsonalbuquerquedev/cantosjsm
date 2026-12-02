@@ -148,31 +148,43 @@ function celebrationsOfYear(y: number): Celebration[] {
     // Imaculada Conceição: se cair em domingo do Advento, passa para o dia 9.
     const immaculate = utc(y, 12, utc(y, 12, 8).getUTCDay() === 0 ? 9 : 8);
 
+    // São José e Anunciação caem na Quaresma e podem ser transferidos.
+    const inLent = (d: Date) => d >= addDays(p, -46) && d < addDays(p, -7);
+    let joseph = utc(y, 3, 19);
+    if (joseph >= addDays(p, -7) && joseph < p) joseph = addDays(p, -8); // Semana Santa: antecipa para o sábado anterior
+    else if (joseph.getUTCDay() === 0 && inLent(joseph)) joseph = addDays(joseph, 1); // domingo da Quaresma: segunda-feira
+    let annunciation = utc(y, 3, 25);
+    if (annunciation >= addDays(p, -7) && annunciation <= addDays(p, 7)) annunciation = addDays(p, 8); // Semana Santa e oitava: segunda após a oitava
+    else if (annunciation.getUTCDay() === 0 && inLent(annunciation)) annunciation = addDays(annunciation, 1);
+
     return [
         c(utc(y, 1, 1), "Santa Maria, Mãe de Deus", "/celebracoes/santa-maria-mae-de-deus", "branco"),
         c(epiphany(y), "Epifania do Senhor", "/formacao-liturgica/dia-de-reis", "branco"),
         c(baptism(y), "Batismo do Senhor", "/natal", "branco"),
         c(utc(y, 2, 2), "Apresentação do Senhor", "/natal", "branco"),
+        c(joseph, "São José, Esposo de Maria", "/celebracoes/sao-jose", "branco"),
+        c(annunciation, "Anunciação do Senhor", "/celebracoes/anunciacao-do-senhor", "branco"),
         c(addDays(p, -46), "Quarta-feira de Cinzas", "/quaresma", "roxo"),
         c(addDays(p, -21), "4º Domingo da Quaresma (Laetare)", "/quaresma", "rosa"),
         c(addDays(p, -7), "Domingo de Ramos", "/quaresma", "vermelho"),
         c(addDays(p, -3), "Quinta-feira Santa", "/quaresma", "branco"),
         c(addDays(p, -2), "Sexta-feira da Paixão", "/quaresma", "vermelho"),
-        c(p, "Domingo de Páscoa", "/pascoa", "branco"),
-        c(addDays(p, 42), "Ascensão do Senhor", "/pascoa", "branco"),
-        c(addDays(p, 49), "Pentecostes", "/espirito-santo", "vermelho"),
-        c(addDays(p, 56), "Santíssima Trindade", "/tempo-comum", "branco"),
-        c(addDays(p, 60), "Corpus Christi", "/adoracao", "branco"),
-        c(utc(y, 6, 24), "Natividade de São João Batista", "/tempo-comum", "branco"),
-        c(sundayOnOrAfter(utc(y, 6, 28)), "São Pedro e São Paulo", "/tempo-comum", "vermelho"),
+        c(p, "Domingo de Páscoa", "/celebracoes/domingo-de-pascoa", "branco"),
+        c(addDays(p, 42), "Ascensão do Senhor", "/celebracoes/ascensao-do-senhor", "branco"),
+        c(addDays(p, 49), "Pentecostes", "/celebracoes/pentecostes", "vermelho"),
+        c(addDays(p, 56), "Santíssima Trindade", "/celebracoes/santissima-trindade", "branco"),
+        c(addDays(p, 68), "Sagrado Coração de Jesus", "/celebracoes/sagrado-coracao-de-jesus", "branco"),
+        c(addDays(p, 60), "Corpus Christi", "/celebracoes/corpus-christi", "branco"),
+        c(utc(y, 6, 24), "Natividade de São João Batista", "/celebracoes/natividade-de-sao-joao-batista", "branco"),
+        c(sundayOnOrAfter(utc(y, 6, 28)), "São Pedro e São Paulo", "/celebracoes/sao-pedro-e-sao-paulo", "vermelho"),
         c(utc(y, 8, 6), "Transfiguração do Senhor", "/tempo-comum", "branco"),
-        c(sundayOnOrAfter(utc(y, 8, 15)), "Assunção de Nossa Senhora", "/marianas", "branco"),
+        c(sundayOnOrAfter(utc(y, 8, 15)), "Assunção de Nossa Senhora", "/celebracoes/assuncao-de-nossa-senhora", "branco"),
         c(utc(y, 9, 14), "Exaltação da Santa Cruz", "/tempo-comum", "vermelho"),
-        c(utc(y, 10, 12), "Nossa Senhora Aparecida", "/marianas", "branco"),
-        c(saints, "Todos os Santos", "/tempo-comum", "branco"),
+        c(utc(y, 10, 12), "Nossa Senhora Aparecida", "/celebracoes/nossa-senhora-aparecida", "branco"),
+        c(saints, "Todos os Santos", "/celebracoes/todos-os-santos", "branco"),
         c(utc(y, 11, 2), "Comemoração dos Fiéis Defuntos", "/tempo-comum", "roxo"),
         c(utc(y, 11, 9), "Dedicação da Basílica do Latrão", "/tempo-comum", "branco"),
-        c(addDays(adv, -7), "Cristo Rei do Universo", "/tempo-comum", "branco"),
+        c(addDays(adv, -7), "Cristo Rei do Universo", "/celebracoes/cristo-rei-do-universo", "branco"),
         c(immaculate, "Imaculada Conceição", "/celebracoes/imaculada-conceicao", "branco"),
         // Em domingo, prevalece o domingo do Advento.
         ...(utc(y, 12, 12).getUTCDay() === 0 ? [] : [c(utc(y, 12, 12), "Nossa Senhora de Guadalupe", "/celebracoes/nossa-senhora-de-guadalupe", "branco")]),

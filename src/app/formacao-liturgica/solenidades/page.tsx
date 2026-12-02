@@ -39,6 +39,9 @@ const heading = `${title} text-3xl font-bold text-gray-900 md:text-4xl`;
 
 /** `name` deve ser igual ao nome no calendário (lib/liturgia.ts). */
 const solemnities = [
+    { name: "São José, Esposo de Maria", text: "O esposo de Maria e pai adotivo de Jesus, padroeiro da Igreja universal." },
+    { name: "Anunciação do Senhor", text: "O anjo anuncia a Maria que ela será a Mãe do Salvador." },
+    { name: "Sagrado Coração de Jesus", text: "A Igreja honra o amor de Cristo pela humanidade." },
     { name: "Santa Maria, Mãe de Deus", text: "Maria é honrada como Mãe de Deus, na oitava do Natal. É também o Dia Mundial da Paz." },
     { name: "Epifania do Senhor", text: "Jesus se manifesta a todos os povos, representados pelos Magos.", href: "/formacao-liturgica/dia-de-reis" },
     { name: "Domingo de Páscoa", text: "A Ressurreição do Senhor, centro de todo o ano litúrgico." },
