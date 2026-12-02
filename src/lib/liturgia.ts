@@ -149,7 +149,7 @@ function celebrationsOfYear(y: number): Celebration[] {
     const immaculate = utc(y, 12, utc(y, 12, 8).getUTCDay() === 0 ? 9 : 8);
 
     return [
-        c(utc(y, 1, 1), "Santa Maria, Mãe de Deus", "/marianas", "branco"),
+        c(utc(y, 1, 1), "Santa Maria, Mãe de Deus", "/celebracoes/santa-maria-mae-de-deus", "branco"),
         c(epiphany(y), "Epifania do Senhor", "/formacao-liturgica/dia-de-reis", "branco"),
         c(baptism(y), "Batismo do Senhor", "/natal", "branco"),
         c(utc(y, 2, 2), "Apresentação do Senhor", "/natal", "branco"),
@@ -173,12 +173,12 @@ function celebrationsOfYear(y: number): Celebration[] {
         c(utc(y, 11, 2), "Comemoração dos Fiéis Defuntos", "/tempo-comum", "roxo"),
         c(utc(y, 11, 9), "Dedicação da Basílica do Latrão", "/tempo-comum", "branco"),
         c(addDays(adv, -7), "Cristo Rei do Universo", "/tempo-comum", "branco"),
-        c(immaculate, "Imaculada Conceição", "/marianas", "branco"),
+        c(immaculate, "Imaculada Conceição", "/celebracoes/imaculada-conceicao", "branco"),
         // Em domingo, prevalece o domingo do Advento.
-        ...(utc(y, 12, 12).getUTCDay() === 0 ? [] : [c(utc(y, 12, 12), "Nossa Senhora de Guadalupe", "/marianas", "branco")]),
-        c(addDays(adv, 14), "3º Domingo do Advento (Gaudete)", "/advento", "rosa"),
-        c(christmas, "Natal do Senhor", "/natal", "branco"),
-        c(holyFamily, "Sagrada Família", "/natal", "branco"),
+        ...(utc(y, 12, 12).getUTCDay() === 0 ? [] : [c(utc(y, 12, 12), "Nossa Senhora de Guadalupe", "/celebracoes/nossa-senhora-de-guadalupe", "branco")]),
+        c(addDays(adv, 14), "3º Domingo do Advento (Gaudete)", "/celebracoes/gaudete", "rosa"),
+        c(christmas, "Natal do Senhor", "/celebracoes/natal-do-senhor", "branco"),
+        c(holyFamily, "Sagrada Família", "/celebracoes/sagrada-familia", "branco"),
     ];
 }
 
@@ -189,6 +189,10 @@ export function upcomingCelebrations(date: Date, count = 4): Celebration[] {
         .sort((a, b) => a.date.getTime() - b.date.getTime())
         .slice(0, count);
 }
+
+/** Próxima data (a partir de `from`) de uma celebração do calendário, pelo nome. */
+export const nextCelebration = (name: string, from: Date) =>
+    upcomingCelebrations(from, 100).find((c) => c.name === name);
 
 export const celebrationOn = (date: Date) =>
     celebrationsOfYear(date.getUTCFullYear()).find((c) => sameDay(c.date, date));
