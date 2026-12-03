@@ -31,7 +31,8 @@ export const formacaoData: FormacaoItem[] = [
         title: "Histórias dos Santos",
         description:
             "A vida, o testemunho e a espiritualidade dos santos que marcaram a história da Igreja.",
-        status: "coming-soon",
+        status: "active",
+        href: "/formacao-liturgica/historias-dos-santos",
     },
     {
         title: "Símbolos da Liturgia",
