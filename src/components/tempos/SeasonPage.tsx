@@ -27,16 +27,22 @@ function whereWeAre(season: SeasonKey, today: Date): string {
     const now = currentSegment(today);
 
     if (now.season === season) {
-        const week = Math.floor(diffDays(today, now.start) / 7) + 1;
         const left = diffDays(now.end, today) + 1;
-        const base = `Estamos ${label.inSeason}, na ${week}ª semana.`;
-        return left > 0 && season === "advento" ? `${base} Faltam ${left} ${left === 1 ? "dia" : "dias"} para o Natal.` : base;
+        if (season === "advento") {
+            const week = Math.floor(diffDays(today, now.start) / 7) + 1;
+            return `Estamos no Advento, na ${week}ª semana. Faltam ${left} ${left === 1 ? "dia" : "dias"} para o Natal.`;
+        }
+        if (season === "quaresma") {
+            return `Estamos na Quaresma. Faltam ${left} ${left === 1 ? "dia" : "dias"} para a Páscoa.`;
+        }
+        return `Estamos ${label.inSeason}.`;
     }
 
     const upcoming = [...yearSegments(today), ...yearSegments(new Date(today.getTime() + 366 * 86_400_000))]
         .filter((s) => s.season === season && s.start > today)
         .sort((a, b) => a.start.getTime() - b.start.getTime())[0];
-    return upcoming ? `O próximo ${label.label} começa em ${formatDate(upcoming.start, { day: "numeric", month: "long", year: "numeric" })}.` : "";
+    const feminine = season === "quaresma" || season === "pascoa";
+    return upcoming ? `${feminine ? "A próxima" : "O próximo"} ${label.label} começa em ${formatDate(upcoming.start, { day: "numeric", month: "long", year: "numeric" })}.` : "";
 }
 
 export default function SeasonPage({ season }: { season: SeasonKey }) {
