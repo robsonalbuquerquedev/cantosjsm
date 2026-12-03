@@ -63,7 +63,7 @@ export const SAINTS: Saint[] = [
     { slug: "ines", name: "Santa Inês", feast: { day: 21, month: 1 }, period: "séc. IV", martyr: true, tags: [], summary: "Jovem romana martirizada, venerada desde os primeiros séculos." },
     { slug: "luzia", name: "Santa Luzia", feast: { day: 13, month: 12 }, period: "†304", martyr: true, tags: ["conhecido"], summary: "Jovem mártir de Siracusa, na Sicília; venerada como protetora da visão." },
     { slug: "sebastiao", name: "São Sebastião", feast: { day: 20, month: 1 }, period: "séc. III", martyr: true, tags: ["conhecido"], summary: "Soldado romano mártir, padroeiro da cidade do Rio de Janeiro." },
-    { slug: "cecilia", name: "Santa Cecília", feast: { day: 22, month: 11 }, period: "séc. III", martyr: true, tags: ["conhecido"], summary: "Mártir romana, padroeira dos músicos." },
+    { slug: "cecilia", name: "Santa Cecília", feast: { day: 22, month: 11 }, period: "séc. II–III", martyr: true, tags: ["conhecido"], summary: "Mártir romana, padroeira dos músicos." },
     { slug: "tomas-more", name: "São Tomás More", feast: { day: 22, month: 6 }, period: "1478–1535", martyr: true, tags: [], summary: "Chanceler da Inglaterra, executado por não trair a própria consciência." },
     { slug: "carlos-lwanga", name: "São Carlos Lwanga e companheiros", feast: { day: 3, month: 6 }, period: "†1886", martyr: true, tags: [], summary: "Jovens católicos de Uganda mortos por manterem a fé." },
     { slug: "maximiliano-kolbe", name: "São Maximiliano Kolbe", feast: { day: 14, month: 8 }, period: "1894–1941", martyr: true, tags: ["conhecido"], summary: "Frade franciscano que deu a vida em Auschwitz no lugar de outro prisioneiro." },

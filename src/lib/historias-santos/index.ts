@@ -1,4 +1,5 @@
 import type { SaintStory } from "./types";
+import { cecilia } from "./cecilia";
 import { francisco } from "./francisco-de-assis";
 
 /**
@@ -12,6 +13,7 @@ import { francisco } from "./francisco-de-assis";
  */
 export const STORIES: Record<string, SaintStory> = {
     "francisco-de-assis": francisco,
+    cecilia,
 };
 
 export const storyOf = (slug: string): SaintStory | undefined => STORIES[slug];
