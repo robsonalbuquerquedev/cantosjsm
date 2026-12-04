@@ -1,6 +1,10 @@
 import type { SaintStory } from "./types";
 import { cecilia } from "./cecilia";
+import { estevao } from "./estevao";
 import { francisco } from "./francisco-de-assis";
+import { xavier } from "./francisco-xavier";
+import { luzia } from "./luzia";
+import { nicolau } from "./nicolau";
 
 /**
  * Registro das histórias aprofundadas.
@@ -13,6 +17,10 @@ import { francisco } from "./francisco-de-assis";
  */
 export const STORIES: Record<string, SaintStory> = {
     "francisco-de-assis": francisco,
+    "francisco-xavier": xavier,
+    nicolau,
+    luzia,
+    estevao,
     cecilia,
 };
 
