@@ -20,7 +20,7 @@ const devotions = [
     { href: "/espirito-santo", label: "Espírito Santo" },
     { href: "/adoracao", label: "Adoração" },
     { href: "/hinos", label: "Hinos" },
-    { href: "/padroeiro-da-cidade", label: "Padroeiro da cidade" },
+    { href: "/padroeiro", label: "Padroeiro da cidade" },
 ];
 
 export default function PrayAndLearn({ today }: { today: Date }) {

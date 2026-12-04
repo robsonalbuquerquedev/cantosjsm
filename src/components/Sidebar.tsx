@@ -56,7 +56,7 @@ const groups = [
             { href: "/marianas", label: "Marianas" },
             { href: "/espirito-santo", label: "Espírito Santo" },
             { href: "/adoracao", label: "Adoração" },
-            { href: "/padroeiro-da-cidade", label: "Padroeiro da Cidade" },
+            { href: "/padroeiro", label: "Padroeiro da Cidade" },
         ],
     },
     {

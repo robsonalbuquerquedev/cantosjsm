@@ -20,7 +20,7 @@ const columns = [
             { href: "/marianas", label: "Cantos marianos" },
             { href: "/espirito-santo", label: "Espírito Santo" },
             { href: "/adoracao", label: "Adoração" },
-            { href: "/padroeiro-da-cidade", label: "Padroeiro da cidade" },
+            { href: "/padroeiro", label: "Padroeiro da cidade" },
         ],
     },
     {

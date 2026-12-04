@@ -101,7 +101,7 @@ export default function SongList({ category, liturgicalSeason, title }: SongList
             </h2>
             {status === "ready" && songs.length > 0 && (
                 <p className="mt-2 text-gray-700">
-                    {songs.length} {songs.length === 1 ? "canto" : "cantos"} para {cleanTitle.toLowerCase()}
+                    {songs.length} {songs.length === 1 ? "canto" : "cantos"}: {cleanTitle}
                     {seasonText}.
                 </p>
             )}
