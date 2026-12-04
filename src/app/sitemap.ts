@@ -1,54 +1,64 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { CELEBRATIONS } from "@/lib/celebracoes";
+import { DEVOTIONAL } from "@/lib/devocionais";
+import { STORIES } from "@/lib/historias-santos";
+import { SEASONS } from "@/lib/liturgia";
+import { MASS_ORDER } from "@/lib/partes";
+import { formacaoData } from "@/data/formacaoData";
 
+const baseUrl = "https://cantosjsm.com.br";
+
+type Entry = MetadataRoute.Sitemap[number];
+
+const entry = (path: string, priority: number, lastModified?: Date): Entry => ({
+    url: path === "" ? baseUrl : `${baseUrl}/${path.replace(/^\//, "")}`,
+    priority,
+    ...(lastModified ? { lastModified } : {}),
+});
+
+/**
+ * Tudo o que tem página própria entra aqui sem precisar de edição manual:
+ * tempos, partes da Missa, cantos devocionais, formação, celebrações e histórias de santos.
+ * Só se informa lastModified quando há uma data real (as histórias de santos têm).
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-    const baseUrl = "https://cantosjsm.com.br";
-
-    // Rotas institucionais
     const institucionais = [
         "",
         "sobre",
         "contato",
         "agradecimentos",
+        "guia-liturgico",
+        "guia-do-rosario",
         "politica-de-privacidade",
         "termos-de-uso",
-        "guia-liturgico",
     ];
 
-    // Rotas de cantos (Partes da Missa + especiais)
-    const cantos = [
-        "entrada",
-        "ato-penitencial",
-        "salmo",
-        "gloria",
-        "aclamacao",
-        "ofertorio",
-        "santo",
-        "amen",
-        "cordeiro",
-        "comunhao",
-        "final",
-        "hinos",
-        "marianas",
-        "espirito-santo",
-        "adoracao",
-        "padroeiro-da-cidade",
+    const tempos = Object.keys(SEASONS);
+    const partes = tempos.flatMap((tempo) => MASS_ORDER.map((parte) => `${tempo}/${parte}`));
+    const devocionais = Object.values(DEVOTIONAL).map((d) => d.href);
+
+    // Temas de formação ativos (o índice e os artigos); só os que têm href.
+    const formacao = formacaoData.filter((item) => item.status === "active" && item.href).map((item) => item.href!);
+
+    const celebracoes = CELEBRATIONS.map((c) => `celebracoes/${c.slug}`);
+    const santos = Object.entries(STORIES).map(([slug, story]) => ({
+        path: `formacao-liturgica/historias-dos-santos/${slug}`,
+        updated: new Date(story.updated),
+    }));
+
+    const entries: Entry[] = [
+        ...institucionais.map((rota) => entry(rota, rota === "" ? 1.0 : 0.8)),
+        entry("formacao-liturgica", 0.8),
+        ...tempos.map((tempo) => entry(tempo, 0.9)),
+        ...partes.map((rota) => entry(rota, 0.7)),
+        ...devocionais.map((rota) => entry(rota, 0.7)),
+        ...formacao.map((rota) => entry(rota, 0.7)),
+        ...celebracoes.map((rota) => entry(rota, 0.6)),
+        entry("formacao-liturgica/historias-dos-santos", 0.7),
+        ...santos.map((s) => entry(s.path, 0.6, s.updated)),
     ];
 
-    return [
-        // Institucionais
-        ...institucionais.map((rota) => ({
-            url: `${baseUrl}/${rota}`,
-            lastModified: new Date(),
-            changeFrequency: "monthly" as const,
-            priority: rota === "" ? 1.0 : 0.8,
-        })),
-
-        // Cantos
-        ...cantos.map((rota) => ({
-            url: `${baseUrl}/${rota}`,
-            lastModified: new Date(),
-            changeFrequency: "weekly" as const,
-            priority: 0.7,
-        })),
-    ];
+    // Sem URLs repetidas (o mesmo link pode vir de mais de uma lista acima).
+    const seen = new Set<string>();
+    return entries.filter((e) => (seen.has(e.url) ? false : (seen.add(e.url), true)));
 }
