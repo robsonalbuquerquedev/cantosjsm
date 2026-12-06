@@ -31,7 +31,10 @@ export function useDeck<T>(items: T[]) {
     return { current, next, count, total: items.length };
 }
 
-type WebAudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
+type WebAudioWindow = Window & {
+    AudioContext?: typeof AudioContext;
+    webkitAudioContext?: typeof AudioContext;
+};
 let audioCtx: AudioContext | null = null;
 
 /** Deve ser chamada dentro de um clique para o navegador liberar o som. */
