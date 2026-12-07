@@ -35,7 +35,7 @@ export default function LiturgiaDoDia({ compact = false, now }: { compact?: bool
 
     const c = bySlug(alvo.slug) as Celebracao;
     const ciclo: Ciclo = alvo.ciclo;
-    const l = c.leituras[ciclo];
+    const l = c.leituras[ciclo] as Leitura;
     const ehHoje = alvo.data === hoje;
     const dias = diasEntre(hoje, alvo.data);
     const cor = COR_ESTILO[c.cor];

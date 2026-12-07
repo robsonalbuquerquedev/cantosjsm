@@ -10,6 +10,7 @@ import Sidebar from "@/components/Sidebar";
 const guides = [
     { href: "/guia-liturgico", label: "Guia Litúrgico" },
     { href: "/guia-do-rosario", label: "Guia do Rosário" },
+    { href: "/liturgia-diaria", label: "Liturgia Diária" }
 ];
 
 const item =

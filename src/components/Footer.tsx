@@ -30,6 +30,7 @@ const columns = [
             { href: "/guia-liturgico", label: "Guia litúrgico" },
             { href: "/guia-do-rosario", label: "Guia do Rosário" },
             { href: "/formacao-liturgica", label: "Formação litúrgica" },
+            { href: "/liturgia-diaria", label: "Liturgia Diária" }
         ],
     },
     {

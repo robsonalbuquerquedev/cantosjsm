@@ -65,6 +65,7 @@ const groups = [
             { href: "/formacao-liturgica", label: "Formação Litúrgica" },
             { href: "/guia-liturgico", label: "Guia Litúrgico" },
             { href: "/guia-do-rosario", label: "Guia do Rosário" },
+            { href: "/liturgia-diaria", label: "Liturgia Diária" }
         ],
     },
     {

@@ -10,7 +10,7 @@ export const revalidate = 3600;
 const url = "https://cantosjsm.com.br/liturgia-diaria";
 const title = "Liturgia Diária: leituras do dia, do domingo e das festas | CantosJSM";
 const description =
-    "Veja a primeira leitura, o salmo, a segunda leitura e o Evangelho do dia, com a cor litúrgica e o ano A, B ou C. Domingos e festas do Advento e do Natal, com link para o texto completo.";
+    "Veja a primeira leitura, o salmo, a segunda leitura e o Evangelho do dia, com a cor litúrgica e o ano A, B ou C. Domingos e festas do Advento ao Pentecostes, com link para o texto completo.";
 
 export const metadata: Metadata = {
     title: { absolute: title },
@@ -74,7 +74,7 @@ export default function LiturgiaDiariaPage() {
                     <ul className="grid gap-3 sm:grid-cols-2">
                         {prox.map((o) => {
                             const c = bySlug(o.slug)!;
-                            const l = c.leituras[o.ciclo];
+                            const l = c.leituras[o.ciclo]!;
                             return (
                                 <li key={o.data} className="rounded-2xl border border-gray-200 bg-white p-5">
                                     <p className="text-xs font-semibold uppercase tracking-widest text-amber-800">
@@ -114,8 +114,8 @@ export default function LiturgiaDiariaPage() {
                         ))}
                     </div>
                     <p className="mt-3 text-sm text-gray-600">
-                        Por enquanto reunimos os domingos e as festas do Advento e do Natal. As demais celebrações do ano
-                        litúrgico serão acrescentadas aos poucos, sempre antes de chegarem.
+                        Reunimos os domingos e as festas do Advento, do Natal, da Quaresma e da Páscoa. Os anos A e C
+                        das celebrações que ainda não os têm, e o Tempo Comum, serão acrescentados aos poucos, sempre antes de chegarem.
                     </p>
                 </section>
 

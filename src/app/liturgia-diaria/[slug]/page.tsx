@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Leituras } from "@/components/liturgia/LiturgiaDoDia";
 import {
-    CELEBRACOES, COR_ESTILO, COR_ROTULO, bySlug, dataExtensa, hojeISO, linkPalavraDoDia, proximasDe,
+    CELEBRACOES, COR_ESTILO, COR_ROTULO, TEMPO_ROTULO, bySlug, dataExtensa, hojeISO, linkPalavraDoDia, proximasDe,
     type Ciclo,
 } from "@/lib/leituras";
 
@@ -19,11 +19,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const c = bySlug(slug);
     if (!c) return {};
     const url = `https://cantosjsm.com.br/liturgia-diaria/${c.slug}`;
+    const anos = (["A", "B", "C"] as const).filter((a) => c.leituras[a]);
+    const rotuloAnos = c.ciclico ? (anos.length === 3 ? "anos A, B e C" : `ano${anos.length > 1 ? "s" : ""} ${anos.join(" e ")}`) : "";
     const title = c.ciclico
-        ? `Leituras do ${c.nome}: anos A, B e C | CantosJSM`
+        ? `Leituras: ${c.nome}, ${rotuloAnos} | CantosJSM`
         : `Leituras: ${c.nome} | CantosJSM`;
     const description = c.ciclico
-        ? `Primeira leitura, salmo, segunda leitura e Evangelho do ${c.nome} nos anos A, B e C, com a cor litúrgica e a data da próxima celebração.`
+        ? `Primeira leitura, salmo, segunda leitura e Evangelho: ${c.nome}, ${rotuloAnos}, com a cor litúrgica e a data da próxima celebração.`
         : `Primeira leitura, salmo, segunda leitura e Evangelho de ${c.nome}, com a cor litúrgica e a data da próxima celebração.`;
     return {
         title: { absolute: title },
@@ -44,7 +46,9 @@ export default async function CelebracaoPage({ params }: { params: Promise<{ slu
     const i = CELEBRACOES.findIndex((x) => x.slug === c.slug);
     const anterior = CELEBRACOES[i - 1];
     const seguinte = CELEBRACOES[i + 1];
-    const anos: Ciclo[] = c.ciclico ? ["A", "B", "C"] : ["A"];
+    const todos: Ciclo[] = ["A", "B", "C"];
+    const anos: Ciclo[] = c.ciclico ? todos.filter((a) => c.leituras[a]) : ["A"];
+    const faltam: Ciclo[] = c.ciclico ? todos.filter((a) => !c.leituras[a]) : [];
     const cor = COR_ESTILO[c.cor];
 
     return (
@@ -73,7 +77,7 @@ export default async function CelebracaoPage({ params }: { params: Promise<{ slu
 
             <div className="mx-auto max-w-5xl space-y-8 px-6 py-10 md:py-14">
                 {anos.map((a) => {
-                    const l = c.leituras[a];
+                    const l = c.leituras[a]!;
                     return (
                         <section key={a} aria-labelledby={`ano-${a}`} className="space-y-4 rounded-3xl border border-gray-200 bg-[#fafaf9] p-6 md:p-8">
                             <h2 id={`ano-${a}`} className="font-[family-name:var(--font-titulo)] text-2xl font-bold text-[#16264a]">
@@ -84,6 +88,12 @@ export default async function CelebracaoPage({ params }: { params: Promise<{ slu
                         </section>
                     );
                 })}
+
+                {faltam.length > 0 && (
+                    <p className="rounded-2xl border border-dashed border-gray-300 bg-white p-4 text-sm text-gray-600">
+                        {faltam.length === 1 ? "Ano" : "Anos"} {faltam.join(" e ")}: em preparação. Enquanto isso, use o link “Textos completos” da data.
+                    </p>
+                )}
 
                 <section className="rounded-3xl border border-gray-200 bg-white p-6 md:p-8">
                     <h2 className="font-[family-name:var(--font-titulo)] text-xl font-bold text-[#16264a]">Quando será?</h2>
@@ -114,7 +124,7 @@ export default async function CelebracaoPage({ params }: { params: Promise<{ slu
                     <h2 className="font-[family-name:var(--font-titulo)] text-xl font-bold text-[#16264a]">Continue por aqui</h2>
                     <div className="mt-4 flex flex-wrap gap-2">
                         <Link href={`/${c.tempo}`} className="rounded-full bg-amber-400 px-5 py-2.5 font-semibold text-[#16264a] hover:bg-amber-300">
-                            Cantos: {c.tempo === "advento" ? "Advento" : "Natal"}
+                            Cantos: {TEMPO_ROTULO[c.tempo]}
                         </Link>
                         {anterior && (
                             <Link href={`/liturgia-diaria/${anterior.slug}`} className="rounded-full border border-gray-300 px-5 py-2.5 font-semibold text-[#16264a] hover:border-amber-400 hover:bg-amber-50">

@@ -4,7 +4,9 @@
  *  e a regra da data em doAnoLiturgico(). */
 
 export type Ciclo = "A" | "B" | "C";
-export type Cor = "roxo" | "rosa" | "branco";
+export type Tempo = "advento" | "natal" | "quaresma" | "pascoa";
+export const TEMPO_ROTULO: Record<Tempo, string> = { advento: "Advento", natal: "Natal", quaresma: "Quaresma", pascoa: "Páscoa" };
+export type Cor = "roxo" | "rosa" | "branco" | "vermelho";
 
 export type Leitura = {
     primeira: string;
@@ -19,14 +21,16 @@ export type Celebracao = {
     nome: string;
     cor: Cor;
     /** rota do tempo litúrgico no site */
-    tempo: "advento" | "natal";
+    tempo: Tempo;
     /** true: as leituras mudam em cada ano (A, B, C) */
     ciclico: boolean;
     intro: string;
-    leituras: Record<Ciclo, Leitura>;
+    /** Só os anos já cadastrados; os demais aparecem como "em preparação". */
+    leituras: Partial<Record<Ciclo, Leitura>>;
 };
 
 const igual = (l: Leitura): Record<Ciclo, Leitura> => ({ A: l, B: l, C: l });
+const L = (primeira: string, salmo: string, segunda: string, evangelho: string, tema: string): Leitura => ({ primeira, salmo, segunda, evangelho, tema });
 
 export const CELEBRACOES: Celebracao[] = [
     {
@@ -143,6 +147,121 @@ export const CELEBRACOES: Celebracao[] = [
             C: { primeira: "Isaías 40,1-5.9-11", salmo: "Salmo 104", segunda: "Tito 2,11-14; 3,4-7", evangelho: "Lucas 3,15-16.21-22", tema: "Jesus reza depois do batismo e o céu se abre." },
         },
     },
+    /* ---------- Quaresma ---------- */
+    {
+        slug: "quarta-feira-de-cinzas", nome: "Quarta-feira de Cinzas", cor: "roxo", tempo: "quaresma", ciclico: false,
+        intro: "Abre a Quaresma, tempo de quarenta dias de conversão, com esmola, oração e jejum.",
+        leituras: igual(L("Joel 2,12-18", "Salmo 51", "2 Coríntios 5,20–6,2", "Mateus 6,1-6.16-18", "Convertei-vos de todo o coração: esmola, oração e jejum, vividos em segredo.")),
+    },
+    {
+        slug: "1o-domingo-da-quaresma", nome: "1º Domingo da Quaresma", cor: "roxo", tempo: "quaresma", ciclico: true,
+        intro: "Todos os anos o Evangelho nos leva ao deserto, onde Jesus é tentado.",
+        leituras: {
+            B: L("Gênesis 9,8-15", "Salmo 25", "1 Pedro 3,18-22", "Marcos 1,12-15", "No deserto, Jesus é tentado e começa a anunciar a conversão e o Evangelho."),
+            C: L("Deuteronômio 26,4-10", "Salmo 91", "Romanos 10,8-13", "Lucas 4,1-13", "Jesus vence as tentações no deserto: a Palavra é a nossa defesa."),
+        },
+    },
+    {
+        slug: "2o-domingo-da-quaresma", nome: "2º Domingo da Quaresma", cor: "roxo", tempo: "quaresma", ciclico: true,
+        intro: "O segundo domingo apresenta a Transfiguração, que anuncia a glória depois da cruz.",
+        leituras: {
+            B: L("Gênesis 22,1-2.9a.10-13.15-18", "Salmo 116", "Romanos 8,31b-34", "Marcos 9,2-10", "Na Transfiguração, o Pai diz: “Este é o meu Filho amado; escutai-o”."),
+        },
+    },
+    {
+        slug: "3o-domingo-da-quaresma", nome: "3º Domingo da Quaresma", cor: "roxo", tempo: "quaresma", ciclico: true,
+        intro: "Jesus é apresentado como o novo Templo, e a Quaresma pede um coração purificado.",
+        leituras: {
+            B: L("Êxodo 20,1-17", "Salmo 19", "1 Coríntios 1,22-25", "João 2,13-25", "Jesus purifica o Templo e anuncia o templo do seu corpo."),
+        },
+    },
+    {
+        slug: "4o-domingo-da-quaresma", nome: "4º Domingo da Quaresma", cor: "rosa", tempo: "quaresma", ciclico: true,
+        intro: "Domingo Laetare (“alegrai-vos”), em que se pode usar a cor rosa: a Páscoa está próxima.",
+        leituras: {
+            B: L("2 Crônicas 36,14-16.19-23", "Salmo 137", "Efésios 2,4-10", "João 3,14-21", "“Deus amou tanto o mundo”: a cruz é o sinal do amor que salva."),
+        },
+    },
+    {
+        slug: "5o-domingo-da-quaresma", nome: "5º Domingo da Quaresma", cor: "roxo", tempo: "quaresma", ciclico: true,
+        intro: "Último domingo antes da Semana Santa, com o olhar voltado para a hora de Jesus.",
+        leituras: {
+            B: L("Jeremias 31,31-34", "Salmo 51", "Hebreus 5,7-9", "João 12,20-33", "O grão de trigo que morre na terra dá muito fruto."),
+        },
+    },
+    /* ---------- Semana Santa e Páscoa ---------- */
+    {
+        slug: "domingo-de-ramos", nome: "Domingo de Ramos da Paixão do Senhor", cor: "vermelho", tempo: "quaresma", ciclico: true,
+        intro: "Abre a Semana Santa: a entrada em Jerusalém e a proclamação da Paixão.",
+        leituras: {
+            A: L("Isaías 50,4-7", "Salmo 22", "Filipenses 2,6-11", "Mateus 26,14–27,66 (ou 27,11-54)", "Aclamado com ramos, Jesus caminha para a cruz."),
+            B: L("Isaías 50,4-7", "Salmo 22", "Filipenses 2,6-11", "Marcos 14,1–15,47 (ou 15,1-39)", "Aclamado com ramos, Jesus caminha para a cruz."),
+        },
+    },
+    {
+        slug: "quinta-feira-santa", nome: "Quinta-feira Santa: Ceia do Senhor", cor: "branco", tempo: "quaresma", ciclico: false,
+        intro: "Missa da Ceia do Senhor, com o lava-pés e a lembrança da instituição da Eucaristia.",
+        leituras: igual(L("Êxodo 12,1-8.11-14", "Salmo 116", "1 Coríntios 11,23-26", "João 13,1-15", "Jesus lava os pés dos discípulos e deixa o mandamento do serviço.")),
+    },
+    {
+        slug: "sexta-feira-santa", nome: "Sexta-feira Santa: Paixão do Senhor", cor: "vermelho", tempo: "quaresma", ciclico: false,
+        intro: "Dia de jejum e silêncio, com a proclamação da Paixão e a adoração da cruz.",
+        leituras: igual(L("Isaías 52,13–53,12", "Salmo 31", "Hebreus 4,14-16; 5,7-9", "João 18,1–19,42", "A cruz de Cristo é adorada como sinal de amor e de vitória.")),
+    },
+    {
+        slug: "domingo-de-pascoa", nome: "Domingo de Páscoa da Ressurreição do Senhor", cor: "branco", tempo: "pascoa", ciclico: false,
+        intro: "A maior festa do ano litúrgico. Esta é a Missa do Dia; a Vigília Pascal tem leituras próprias.",
+        leituras: igual(L("Atos 10,34a.37-43", "Salmo 118", "Colossenses 3,1-4", "João 20,1-9", "Ressuscitou! O túmulo vazio e a fé dos discípulos.")),
+    },
+    {
+        slug: "2o-domingo-da-pascoa", nome: "2º Domingo da Páscoa (Divina Misericórdia)", cor: "branco", tempo: "pascoa", ciclico: true,
+        intro: "Oitava da Páscoa: o Ressuscitado aparece aos discípulos e a Tomé.",
+        leituras: {
+            B: L("Atos 4,32-35", "Salmo 118", "1 João 5,1-6", "João 20,19-31", "“Meu Senhor e meu Deus!”: a paz e a fé na presença do Ressuscitado."),
+        },
+    },
+    {
+        slug: "3o-domingo-da-pascoa", nome: "3º Domingo da Páscoa", cor: "branco", tempo: "pascoa", ciclico: true,
+        intro: "O Ressuscitado se manifesta aos que o reconhecem na Palavra e na partilha.",
+        leituras: {
+            B: L("Atos 3,13-15.17-19", "Salmo 4", "1 João 2,1-5a", "Lucas 24,35-48", "Jesus abre a mente dos discípulos para compreender as Escrituras."),
+        },
+    },
+    {
+        slug: "4o-domingo-da-pascoa", nome: "4º Domingo da Páscoa (Bom Pastor)", cor: "branco", tempo: "pascoa", ciclico: true,
+        intro: "Domingo do Bom Pastor, quando a Igreja reza pelas vocações.",
+        leituras: {
+            B: L("Atos 4,8-12", "Salmo 118", "1 João 3,1-2", "João 10,11-18", "“Eu sou o Bom Pastor”: o pastor dá a vida pelas ovelhas."),
+        },
+    },
+    {
+        slug: "5o-domingo-da-pascoa", nome: "5º Domingo da Páscoa", cor: "branco", tempo: "pascoa", ciclico: true,
+        intro: "Jesus pede aos discípulos que permaneçam unidos a ele.",
+        leituras: {
+            B: L("Atos 9,26-31", "Salmo 22", "1 João 3,18-24", "João 15,1-8", "Eu sou a videira, vós os ramos: quem permanece em mim dá muito fruto."),
+        },
+    },
+    {
+        slug: "6o-domingo-da-pascoa", nome: "6º Domingo da Páscoa", cor: "branco", tempo: "pascoa", ciclico: true,
+        intro: "O mandamento do amor ocupa o centro da Palavra deste domingo.",
+        leituras: {
+            B: L("Atos 10,25-26.34-35.44-48", "Salmo 98", "1 João 4,7-10", "João 15,9-17", "“Amai-vos uns aos outros”: já não servos, mas amigos."),
+        },
+    },
+    {
+        slug: "ascensao-do-senhor", nome: "Ascensão do Senhor", cor: "branco", tempo: "pascoa", ciclico: true,
+        intro: "No Brasil, é celebrada no domingo (7º da Páscoa), quarenta dias depois da Ressurreição, contando-se a partir do domingo de Páscoa.",
+        leituras: {
+            B: L("Atos 1,1-11", "Salmo 47", "Efésios 1,17-23", "Marcos 16,15-20", "Jesus sobe ao céu e envia a Igreja a anunciar o Evangelho a toda criatura."),
+        },
+    },
+    {
+        slug: "pentecostes", nome: "Domingo de Pentecostes", cor: "vermelho", tempo: "pascoa", ciclico: true,
+        intro: "Encerra o Tempo Pascal: o Espírito Santo é derramado sobre a Igreja.",
+        leituras: {
+            B: L("Atos 2,1-11", "Salmo 104", "Gálatas 5,16-25", "João 15,26-27; 16,12-15", "O Espírito vem sobre os discípulos e a Igreja fala a todos os povos."),
+        },
+    },
 ];
 
 export const bySlug = (slug: string) => CELEBRACOES.find((c) => c.slug === slug);
@@ -191,7 +310,10 @@ function domingoEntre(y: number, m: number, de: number, ate: number): Date | nul
 function doAnoLiturgico(Y: number): Ocorrencia[] {
     const ciclo = cicloDe(Y);
     const out: Ocorrencia[] = [];
-    const push = (d: Date, slug: string) => out.push({ data: isoDe(d), slug, ciclo, anoLit: Y });
+    // Só entram as celebrações cujas leituras daquele ano (A, B ou C) já estão cadastradas.
+    const push = (d: Date, slug: string) => {
+        if (bySlug(slug)?.leituras[ciclo]) out.push({ data: isoDe(d), slug, ciclo, anoLit: Y });
+    };
 
     const a1 = advento1(Y);
     ["1o-domingo-do-advento", "2o-domingo-do-advento", "3o-domingo-do-advento", "4o-domingo-do-advento"].forEach(
@@ -214,7 +336,31 @@ function doAnoLiturgico(Y: number): Ocorrencia[] {
     // Batismo: domingo seguinte; se a Epifania cair em 7 ou 8/1, é a segunda-feira seguinte.
     push(ep.getUTCDate() >= 7 ? add(ep, 1) : add(ep, 7), "batismo-do-senhor");
 
+    // Quaresma, Semana Santa e Páscoa (no ano civil seguinte)
+    const P = pascoa(Y + 1);
+    push(add(P, -46), "quarta-feira-de-cinzas");
+    for (let i = 0; i < 5; i++) push(add(P, -42 + 7 * i), `${i + 1}o-domingo-da-quaresma`);
+    push(add(P, -7), "domingo-de-ramos");
+    push(add(P, -3), "quinta-feira-santa");
+    push(add(P, -2), "sexta-feira-santa");
+    push(P, "domingo-de-pascoa");
+    for (let n = 2; n <= 6; n++) push(add(P, 7 * (n - 1)), `${n}o-domingo-da-pascoa`);
+    push(add(P, 42), "ascensao-do-senhor");
+    push(add(P, 49), "pentecostes");
+
     return out;
+}
+
+/** Domingo de Páscoa (calendário gregoriano). */
+export function pascoa(y: number): Date {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31);
+    const dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return utc(y, mes - 1, dia);
 }
 
 const cache = new Map<number, Ocorrencia[]>();
@@ -278,9 +424,10 @@ export function linkPalavraDoDia(iso: string): string {
     return `https://www.vaticannews.va/pt/palavra-do-dia/${y}/${m}/${d}.html`;
 }
 
-export const COR_ROTULO: Record<Cor, string> = { roxo: "Roxo", rosa: "Rosa", branco: "Branco" };
+export const COR_ROTULO: Record<Cor, string> = { roxo: "Roxo", rosa: "Rosa", branco: "Branco", vermelho: "Vermelho" };
 export const COR_ESTILO: Record<Cor, { bar: string; chip: string }> = {
     roxo: { bar: "bg-violet-700", chip: "bg-violet-100 text-violet-900" },
     rosa: { bar: "bg-pink-500", chip: "bg-pink-100 text-pink-900" },
     branco: { bar: "bg-amber-200", chip: "bg-stone-100 text-stone-800 ring-1 ring-stone-300" },
+    vermelho: { bar: "bg-red-700", chip: "bg-red-100 text-red-900" },
 };
