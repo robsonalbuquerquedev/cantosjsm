@@ -5,6 +5,7 @@ import { STORIES } from "@/lib/historias-santos";
 import { SEASONS } from "@/lib/liturgia";
 import { MASS_ORDER } from "@/lib/partes";
 import { formacaoData } from "@/data/formacaoData";
+import { CELEBRACOES } from "@/lib/leituras";
 
 const baseUrl = "https://cantosjsm.com.br";
 
@@ -18,7 +19,7 @@ const entry = (path: string, priority: number, lastModified?: Date): Entry => ({
 
 /**
  * Tudo o que tem página própria entra aqui sem precisar de edição manual:
- * tempos, partes da Missa, cantos devocionais, formação, celebrações e histórias de santos.
+ * tempos, partes da Missa, cantos devocionais, formação, celebrações, leituras e histórias de santos.
  * Só se informa lastModified quando há uma data real (as histórias de santos têm).
  */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -27,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         "sobre",
         "contato",
         "agradecimentos",
+        "agenda-jsm",
         "guia-liturgico",
         "guia-do-rosario",
         "politica-de-privacidade",
@@ -41,6 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const formacao = formacaoData.filter((item) => item.status === "active" && item.href).map((item) => item.href!);
 
     const celebracoes = CELEBRATIONS.map((c) => `celebracoes/${c.slug}`);
+    const leituras = CELEBRACOES.map((c) => `liturgia-diaria/${c.slug}`);
     const santos = Object.entries(STORIES).map(([slug, story]) => ({
         path: `formacao-liturgica/historias-dos-santos/${slug}`,
         updated: new Date(story.updated),
@@ -48,11 +51,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     const entries: Entry[] = [
         ...institucionais.map((rota) => entry(rota, rota === "" ? 1.0 : 0.8)),
+        entry("liturgia-diaria", 0.9),
         entry("formacao-liturgica", 0.8),
         ...tempos.map((tempo) => entry(tempo, 0.9)),
         ...partes.map((rota) => entry(rota, 0.7)),
         ...devocionais.map((rota) => entry(rota, 0.7)),
         ...formacao.map((rota) => entry(rota, 0.7)),
+        ...leituras.map((rota) => entry(rota, 0.7)),
         ...celebracoes.map((rota) => entry(rota, 0.6)),
         entry("formacao-liturgica/historias-dos-santos", 0.7),
         ...santos.map((s) => entry(s.path, 0.6, s.updated)),
